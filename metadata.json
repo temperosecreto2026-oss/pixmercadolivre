@@ -1,0 +1,5 @@
+{
+  "name": "Mercado Pago Checkout",
+  "description": "Exemplo de integração do Mercado Pago Checkout Pro com Node.js e React.",
+  "requestFramePermissions": []
+}
