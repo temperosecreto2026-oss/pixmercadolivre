@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Copy, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function App() {
@@ -11,13 +11,25 @@ export default function App() {
   const [pixData, setPixData] = useState<{ qrCodeBase64: string; qrCodeText: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isUserIdFromUrl, setIsUserIdFromUrl] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
-    cpf: ''
+    cpf: '',
+    userId: ''
   });
+
+  useEffect(() => {
+    // Captura o userId da URL se existir (ex: ?userId=12345)
+    const params = new URLSearchParams(window.location.search);
+    const urlUserId = params.get('userId');
+    if (urlUserId) {
+      setFormData(prev => ({ ...prev, userId: urlUserId }));
+      setIsUserIdFromUrl(true);
+    }
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -35,7 +47,7 @@ export default function App() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          title: 'Produto Exemplo',
+          title: 'Doação - Carta Online',
           price: 1.00,
           payer: formData
         }),
@@ -74,11 +86,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
       <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">Checkout Transparente (Pix)</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Doe e Receba MultiversoCCG</h1>
         
         <div className="mb-6 p-6 border border-gray-200 rounded-xl bg-gray-50">
-          <h2 className="text-xl font-semibold text-gray-700">Produto Exemplo</h2>
-          <p className="text-gray-500 mt-2">Pagamento direto via Pix sem sair da página.</p>
+          <h2 className="text-xl font-semibold text-gray-700">Doação - Carta Online</h2>
+          <p className="text-gray-500 mt-2">Apoie o projeto e receba sua carta exclusiva via Pix.</p>
           <p className="text-3xl font-bold text-emerald-600 mt-4">R$ 1,00</p>
         </div>
 
@@ -95,6 +107,19 @@ export default function App() {
         {!pixData ? (
           <form onSubmit={handleBuy} className="space-y-4 text-left">
             <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">ID do Usuário (MultiversoCCG)</label>
+                <input 
+                  type="text" 
+                  name="userId"
+                  required
+                  readOnly={isUserIdFromUrl}
+                  value={formData.userId}
+                  onChange={handleInputChange}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all ${isUserIdFromUrl ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : ''}`}
+                  placeholder="Seu ID de jogador"
+                />
+              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
                 <input 
