@@ -28,6 +28,7 @@ async function startServer() {
           transaction_amount: Number(price),
           description: title,
           payment_method_id: 'pix',
+          external_reference: payer.userId, // Salva o ID do usuário no Mercado Pago
           payer: {
             email: payer.email,
             first_name: payer.firstName,
